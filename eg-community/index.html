@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J-GROUP EGコミュニティサイト</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-navy: #1a365d;
+      --secondary-navy: #2b4c7e;
+      --accent-green: #10b981;
+      --bg-light: #f4f6f9;
+      --card-shadow: 0 4px 12px rgba(0,0,0,0.05);
+
+      --eg-blue: #0070c0;
+      --eg-green: #00b050;
+      --eg-red: #ff0000;
+      --eg-yellow: #ffc000;
+      --eg-purple: #7c3aed;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #333;
+    }
+
+    /* Bootstrap 標準には無いユーティリティ */
+    .fs-7 { font-size: 0.85rem !important; }
+    .fs-8 { font-size: 0.75rem !important; }
+    .btn-xs { padding: 0.15rem 0.5rem; font-size: 0.75rem; border-radius: 0.25rem; }
+    .border-purple { border-color: #ddd6fe !important; }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-navy) 100%);
+      color: white;
+      padding: 1.25rem 2rem;
+      border-bottom: 3px solid var(--accent-green);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .app-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .main-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .dashboard-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: all 0.25s ease;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .dashboard-card .icon-box {
+      font-size: 2.5rem;
+      color: var(--secondary-navy);
+      margin-bottom: 1rem;
+    }
+
+    .dashboard-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 0.5rem;
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 1rem;
+      border-left: 5px solid var(--primary-navy);
+    }
+
+    .eg-bar-container {
+      height: 18px;
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+    }
+
+    .eg-bar-blue { background-color: var(--eg-blue); }
+    .eg-bar-green { background-color: var(--eg-green); }
+    .eg-bar-red { background-color: var(--eg-red); }
+    .eg-bar-yellow { background-color: var(--eg-yellow); }
+
+    .behavior-purple-box {
+      background-color: #f3e8ff;
+      border: 1px solid #ddd6fe;
+      color: var(--eg-purple);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .behavior-label {
+      color: #6b21a8;
+      font-weight: 700;
+    }
+
+    .pdf-frame {
+      width: 100%;
+      height: 75vh;
+      border: none;
+    }
+
+    .member-select-list {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .member-select-item {
+      padding: 6px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .member-select-item:last-child {
+      border-bottom: none;
+    }
+
+    .post-card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 1rem;
+    }
+
+    .post-content {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-image-preview {
+      max-width: 100%;
+      max-height: 380px;
+      border-radius: 8px;
+      object-fit: contain;
+      background-color: #f1f5f9;
+      margin-bottom: 1rem;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .comment-box {
+      background-color: #f8fafc;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header d-flex justify-content-between align-items-center">
+    <div>
+      <h1>J-GROUP EGコミュニティサイト</h1>
+      <div class="subtitle" style="font-size: 0.85rem; opacity: 0.85;">エマジェネティクス特性の相互理解・チーム分析・コミュニティ</div>
+    </div>
+    <div>
+      <span class="badge bg-light text-dark"><i class="fa-solid fa-user me-1"></i> <span id="current-user-display">ログイン中...</span></span>
+    </div>
+  </header>
+
+  <div class="main-container">
+
+    <!-- DASHBOARD VIEW -->
+    <div id="view-dashboard" class="view-panel">
+      <div class="row g-4 mt-1">
+        <div class="col-md-6 col-lg-3">
+          <div class="dashboard-card" onclick="switchView('search')">
+            <div class="icon-box"><i class="fa-solid fa-users-viewfinder"></i></div>
+            <h3>メンバープロファイル検索</h3>
+            <p>全社員のEG特性を検索し、顕性・潜性や行動特性、プロファイルPDFを即座に確認できます。</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="dashboard-card" onclick="switchView('group')">
+            <div class="icon-box"><i class="fa-solid fa-chart-pie"></i></div>
+            <h3>チーム別グループプロファイル</h3>
+            <p>チームごとのグループプロファイル（思考・行動特性の平均値）を確認します。</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="dashboard-card" onclick="openCustomGroupModal()">
+            <div class="icon-box"><i class="fa-solid fa-user-group" style="color:var(--eg-purple);"></i></div>
+            <h3>グループプロファイル作成</h3>
+            <p>複数メンバーを任意にチェック選択して平均プロファイルを合成作成します。</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="dashboard-card" onclick="switchView('community')">
+            <div class="icon-box"><i class="fa-solid fa-comments"></i></div>
+            <h3>EGコミュニティ掲示板</h3>
+            <p>特性別の関わり方のコツや社内コミュニケーションの疑問を画像付きで共有します。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH MEMBER VIEW -->
+    <div id="view-search" class="view-panel d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="fa-solid fa-users-viewfinder me-2"></i>メンバープロファイル検索</h3>
+        <button class="btn btn-outline-secondary btn-sm" onclick="switchView('dashboard')">ダッシュボードへ戻る</button>
+      </div>
+
+      <div class="bg-white p-3 rounded mb-4 shadow-sm">
+        <div class="row g-3">
+          <div class="col-md-2">
+            <label class="form-label fs-8 text-muted fw-bold mb-1">氏名検索</label>
+            <input type="text" id="search-keyword" class="form-control form-control-sm" placeholder="氏名で検索..." oninput="filterMembers()">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fs-8 text-muted fw-bold mb-1">部署フィルター</label>
+            <select id="filter-dept" class="form-select form-select-sm" onchange="filterMembers()">
+              <option value="">全ての部署</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fs-8 text-muted fw-bold mb-1">思考特性</label>
+            <select id="filter-trait" class="form-select form-select-sm" onchange="filterMembers()">
+              <option value="">全ての思考特性</option>
+              <optgroup label="🔵 青（分析型）">
+                <option value="blue_dom">青が顕性 (23%以上)</option>
+                <option value="blue_rec">青が潜性 (22%以下)</option>
+              </optgroup>
+              <optgroup label="🟢 緑（構造型）">
+                <option value="green_dom">緑が顕性 (23%以上)</option>
+                <option value="green_rec">緑が潜性 (22%以下)</option>
+              </optgroup>
+              <optgroup label="🔴 赤（社交型）">
+                <option value="red_dom">赤が顕性 (23%以上)</option>
+                <option value="red_rec">赤が潜性 (22%以下)</option>
+              </optgroup>
+              <optgroup label="🟡 黄（コンセプト型）">
+                <option value="yellow_dom">黄が顕性 (23%以上)</option>
+                <option value="yellow_rec">黄が潜性 (22%以下)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fs-8 text-muted fw-bold mb-1">行動特性</label>
+            <select id="filter-behavior" class="form-select form-select-sm" onchange="filterMembers()">
+              <option value="">全ての行動特性</option>
+              <optgroup label="🗣️ 自己表現性">
+                <option value="exp_left">自己表現性: 左寄り (0〜33)</option>
+                <option value="exp_mid">自己表現性: 真ん中 (34〜65)</option>
+                <option value="exp_right">自己表現性: 右寄り (66〜100)</option>
+              </optgroup>
+              <optgroup label="⚡ 自己主張性">
+                <option value="assert_left">自己主張性: 左寄り (0〜33)</option>
+                <option value="assert_mid">自己主張性: 真ん中 (34〜65)</option>
+                <option value="assert_right">自己主張性: 右寄り (66〜100)</option>
+              </optgroup>
+              <optgroup label="🔄 柔軟性">
+                <option value="flex_left">柔軟性: 左寄り (0〜33)</option>
+                <option value="flex_mid">柔軟性: 真ん中 (34〜65)</option>
+                <option value="flex_right">柔軟性: 右寄り (66〜100)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fs-8 text-muted fw-bold mb-1"><i class="fa-solid fa-arrow-down-up-across-line me-1"></i>ソート (並び替え)</label>
+            <select id="sort-order" class="form-select form-select-sm" onchange="filterMembers()">
+              <option value="default">標準（指定順）</option>
+              <optgroup label="🔵 青（分析型）">
+                <option value="blue_desc">青の割合が高い順 降順</option>
+                <option value="blue_asc">青の割合が低い順 昇順</option>
+              </optgroup>
+              <optgroup label="🟢 緑（構造型）">
+                <option value="green_desc">緑の割合が高い順 降順</option>
+                <option value="green_asc">緑の割合が低い順 昇順</option>
+              </optgroup>
+              <optgroup label="🔴 赤（社交型）">
+                <option value="red_desc">赤の割合が高い順 降順</option>
+                <option value="red_asc">赤の割合が低い順 昇順</option>
+              </optgroup>
+              <optgroup label="🟡 黄（コンセプト型）">
+                <option value="yellow_desc">黄の割合が高い順 降順</option>
+                <option value="yellow_asc">黄の割合が低い順 昇順</option>
+              </optgroup>
+              <optgroup label="🟣 行動特性">
+                <option value="exp_desc">自己表現性の数値が高い順</option>
+                <option value="exp_asc">自己表現性の数値が低い順</option>
+                <option value="assert_desc">自己主張性の数値が高い順</option>
+                <option value="assert_asc">自己主張性の数値が低い順</option>
+                <option value="flex_desc">柔軟性の数値が高い順</option>
+                <option value="flex_asc">柔軟性の数値が低い順</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="members-list-container" class="row"></div>
+    </div>
+
+    <!-- GROUP ANALYSIS VIEW -->
+    <div id="view-group" class="view-panel d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="fa-solid fa-chart-pie me-2"></i>チーム別グループプロファイル</h3>
+        <div>
+          <button class="btn btn-primary btn-sm me-2 fw-bold" onclick="openCustomGroupModal()">
+            <i class="fa-solid fa-plus me-1"></i> グループプロファイル作成
+          </button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="switchView('dashboard')">ダッシュボードへ戻る</button>
+        </div>
+      </div>
+
+      <div id="group-analysis-container" class="row g-3"></div>
+    </div>
+
+    <!-- COMMUNITY BOARD VIEW -->
+    <div id="view-community" class="view-panel d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="fa-solid fa-comments me-2"></i>EGコミュニティ掲示板</h3>
+        <button class="btn btn-outline-secondary btn-sm" onclick="switchView('dashboard')">ダッシュボードへ戻る</button>
+      </div>
+
+      <div class="bg-white p-3 rounded mb-4 shadow-sm">
+        <h5><i class="fa-solid fa-pen-to-square me-1"></i> トピックを投稿する</h5>
+        <div class="row g-2 mt-1">
+          <div class="col-md-4">
+            <select id="post-category" class="form-select form-select-sm">
+              <option value="コミュニケーションのコツ">コミュニケーションのコツ</option>
+              <option value="質問・ご相談">質問・ご相談</option>
+              <option value="特性あるある事例">特性あるある事例</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <input type="text" id="post-content" class="form-control form-control-sm" placeholder="メッセージを入力してください...">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fs-8 text-muted fw-bold mb-1 me-2"><i class="fa-solid fa-image me-1"></i>画像添付 (任意):</label>
+            <input type="file" id="post-image-file" class="form-control form-control-sm" accept="image/*">
+          </div>
+          <div class="col-md-4 text-end align-self-end">
+            <button id="post-submit-btn" class="btn btn-primary btn-sm fw-bold w-100" onclick="submitPost()">
+              <i class="fa-solid fa-paper-plane me-1"></i> 投稿する
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="posts-container"></div>
+    </div>
+
+  </div>
+
+  <!-- PDF View Modal -->
+  <div class="modal fade" id="pdfModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="pdfModalLabel">EGプロファイル表示</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <iframe id="pdf-viewer-frame" class="pdf-frame" src=""></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- グループプロファイル作成モーダル -->
+  <div class="modal fade" id="customGroupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-group me-2"></i>グループプロファイル作成</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="fs-7 text-muted mb-2">平均プロファイルを作成したいメンバーを選択してください。</p>
+
+          <div class="mb-3">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <input type="text" id="group-search-input" class="form-control" placeholder="氏名で絞り込み..." oninput="filterGroupChecklist()">
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <button class="btn btn-xs btn-outline-secondary me-1" onclick="toggleSelectAllMembers(true)">表示中をすべて選択</button>
+              <button class="btn btn-xs btn-outline-secondary" onclick="toggleSelectAllMembers(false)">すべて解除</button>
+            </div>
+            <span class="fs-7 text-muted" id="selected-count-label">0名選択中</span>
+          </div>
+
+          <div class="member-select-list mb-3" id="custom-member-checklist"></div>
+
+          <div class="text-center">
+            <button class="btn btn-success fw-bold px-4" onclick="generateCustomGroupProfile()">
+              <i class="fa-solid fa-calculator me-1"></i> 選択したメンバーで平均プロファイルを作成
+            </button>
+          </div>
+
+          <div id="custom-profile-result" class="mt-4 d-none">
+            <div class="card p-3 bg-light border-primary">
+              <h5 class="fw-bold text-primary mb-3" id="custom-result-title">合成グループEGプロファイル</h5>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between fs-8 mb-1 fw-bold">
+                  <span style="color:var(--eg-blue)" id="res-blue">青平均: 0%</span>
+                  <span style="color:var(--eg-green)" id="res-green">緑平均: 0%</span>
+                  <span style="color:var(--eg-red)" id="res-red">赤平均: 0%</span>
+                  <span style="color:#d97706" id="res-yellow">黄平均: 0%</span>
+                </div>
+                <div class="eg-bar-container" style="height:22px;">
+                  <div class="eg-bar-blue" id="bar-blue" style="width:0%"></div>
+                  <div class="eg-bar-green" id="bar-green" style="width:0%"></div>
+                  <div class="eg-bar-red" id="bar-red" style="width:0%"></div>
+                  <div class="eg-bar-yellow" id="bar-yellow" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="behavior-purple-box mb-3">
+                <div class="row text-center">
+                  <div class="col-4 border-end border-purple">
+                    <div class="behavior-label">自己表現性 (平均値)</div>
+                    <div id="res-expressiveness" class="fs-6 fw-bold">-</div>
+                  </div>
+                  <div class="col-4 border-end border-purple">
+                    <div class="behavior-label">自己主張性 (平均値)</div>
+                    <div id="res-assertiveness" class="fs-6 fw-bold">-</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="behavior-label">柔軟性 (平均値)</div>
+                    <div id="res-flexibility" class="fs-6 fw-bold">-</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fs-7 text-muted">
+                <strong>対象メンバー (<span id="res-member-count">0</span>名):</strong>
+                <div id="res-member-names" class="mt-1"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let allMembers = [];
+    let pdfModalObj = null;
+    let customGroupModalObj = null;
+    let loggedInUserName = 'ユーザー';
+    let driveFileIdMap = {};
+
+    const hasGas = () => typeof google !== 'undefined' && google.script;
+
+    // 投稿・コメント・氏名などをHTMLに埋め込む前のエスケープ
+    // （本文に < や " が含まれていても表示が崩れたりスクリプトが動いたりしないようにする）
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 画像URLは data:image / https のみ許可
+    function safeImageSrc(url) {
+      const s = String(url || '');
+      if (s.startsWith('data:image/') || s.startsWith('https://')) return esc(s);
+      return '';
+    }
+
+    window.onload = function() {
+      pdfModalObj = new bootstrap.Modal(document.getElementById('pdfModal'));
+      customGroupModalObj = new bootstrap.Modal(document.getElementById('customGroupModal'));
+
+      if (hasGas()) {
+        google.script.run
+          .withSuccessHandler(initData)
+          .withFailureHandler(err => {
+            document.getElementById('current-user-display').innerText = '読み込みエラー';
+            alert('データの読み込みに失敗しました: ' + (err && err.message ? err.message : err));
+          })
+          .getInitialEGData();
+      } else {
+        initData({
+          members: [
+            {
+              id: 'EMP001', name: '奥田立樹', dept: '経営企画部', role: '代表', team: '環境マネジメント事業部',
+              blue: 8, green: 23, red: 47, yellow: 23,
+              expressiveness: 53, assertiveness: 41, flexibility: 36,
+              pdfUrl: ''
+            }
+          ],
+          departments: ['経営企画部'],
+          currentUserName: '奥田立樹'
+        });
+      }
+    };
+
+    function initData(data) {
+      allMembers = data.members;
+      loggedInUserName = data.currentUserName || 'ユーザー';
+      document.getElementById('current-user-display').innerText = loggedInUserName;
+
+      const deptSelect = document.getElementById('filter-dept');
+      deptSelect.innerHTML = '<option value="">全ての部署</option>' +
+        data.departments.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+
+      renderMembers(allMembers);
+      renderGroupAnalysisByTeam();
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('d-none'));
+      document.getElementById('view-' + viewName).classList.remove('d-none');
+      if (viewName === 'community') loadPosts();
+    }
+
+    function getDominantDots(m) {
+      let dots = '';
+      if ((Number(m.blue) || 0) >= 23) dots += '🔵';
+      if ((Number(m.green) || 0) >= 23) dots += '🟢';
+      if ((Number(m.red) || 0) >= 23) dots += '🔴';
+      if ((Number(m.yellow) || 0) >= 23) dots += '🟡';
+      return dots ? `<span class="ms-1">${dots}</span>` : '';
+    }
+
+    function renderMembers(members) {
+      const container = document.getElementById('members-list-container');
+      if (members.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center py-4">該当するメンバーが見つかりません</div>';
+        return;
+      }
+
+      container.innerHTML = members.map(m => `
+        <div class="col-md-6 col-lg-6">
+          <div class="profile-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <h5 class="fw-bold mb-0">
+                  ${esc(m.name)}
+                  <span class="fs-7 text-muted fw-normal">(${esc(m.role)}${getDominantDots(m)})</span>
+                </h5>
+                <span class="badge bg-secondary fs-8 me-1">${esc(m.dept)}</span>
+                ${m.team && m.team !== '-' ? `<span class="badge border text-dark fs-8">${esc(m.team)}</span>` : ''}
+              </div>
+              <div>
+                ${m.pdfUrl ? `
+                  <button class="btn btn-sm btn-primary fw-bold" data-member-id="${esc(m.id)}" onclick="openPdfModalById(this.dataset.memberId)">
+                    <i class="fa-solid fa-file-pdf me-1"></i> PDFプロファイル
+                  </button>
+                ` : `
+                  <span class="badge bg-light text-muted border">PDF未検出</span>
+                `}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between fs-8 mb-1 fw-bold">
+                <span style="color:var(--eg-blue)">青(分析): ${esc(m.blue)}%</span>
+                <span style="color:var(--eg-green)">緑(構造): ${esc(m.green)}%</span>
+                <span style="color:var(--eg-red)">赤(社交): ${esc(m.red)}%</span>
+                <span style="color:#d97706">黄(コンセプト): ${esc(m.yellow)}%</span>
+              </div>
+              <div class="eg-bar-container">
+                <div class="eg-bar-blue" style="width:${Number(m.blue) || 0}%"></div>
+                <div class="eg-bar-green" style="width:${Number(m.green) || 0}%"></div>
+                <div class="eg-bar-red" style="width:${Number(m.red) || 0}%"></div>
+                <div class="eg-bar-yellow" style="width:${Number(m.yellow) || 0}%"></div>
+              </div>
+            </div>
+
+            <div class="behavior-purple-box">
+              <div class="row text-center">
+                <div class="col-4 border-end border-purple">
+                  <div class="behavior-label">自己表現性</div>
+                  <div>${esc(m.expressiveness)}</div>
+                </div>
+                <div class="col-4 border-end border-purple">
+                  <div class="behavior-label">自己主張性</div>
+                  <div>${esc(m.assertiveness)}</div>
+                </div>
+                <div class="col-4">
+                  <div class="behavior-label">柔軟性</div>
+                  <div>${esc(m.flexibility)}</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function calculateAverageNumber(array) {
+      const validNumbers = array.map(v => {
+        if (typeof v === 'number') return v;
+        if (!v) return null;
+        const match = String(v).match(/\d+(\.\d+)?/);
+        return match ? parseFloat(match[0]) : null;
+      }).filter(v => v !== null && !isNaN(v));
+
+      if (validNumbers.length === 0) return '-';
+      const sum = validNumbers.reduce((a, b) => a + b, 0);
+      const avg = sum / validNumbers.length;
+      return avg % 1 === 0 ? avg.toFixed(0) : avg.toFixed(1);
+    }
+
+    function renderGroupAnalysisByTeam() {
+      const container = document.getElementById('group-analysis-container');
+      const teams = [...new Set(allMembers.map(m => m.team).filter(t => t && t !== '-' && String(t).trim() !== ''))];
+
+      if (teams.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center py-4 text-muted">チームデータがありません</div>';
+        return;
+      }
+
+      container.innerHTML = teams.map(teamName => {
+        const members = allMembers.filter(m => m.team === teamName);
+        const count = members.length;
+        if (count === 0) return '';
+
+        const avgBlue = Math.round(members.reduce((a, b) => a + (Number(b.blue) || 0), 0) / count);
+        const avgGreen = Math.round(members.reduce((a, b) => a + (Number(b.green) || 0), 0) / count);
+        const avgRed = Math.round(members.reduce((a, b) => a + (Number(b.red) || 0), 0) / count);
+        const avgYellow = Math.round(members.reduce((a, b) => a + (Number(b.yellow) || 0), 0) / count);
+
+        const avgExp = calculateAverageNumber(members.map(m => m.expressiveness));
+        const avgAssert = calculateAverageNumber(members.map(m => m.assertiveness));
+        const avgFlex = calculateAverageNumber(members.map(m => m.flexibility));
+
+        return `
+          <div class="col-md-6">
+            <div class="bg-white p-3 rounded shadow-sm h-100">
+              <h5 class="fw-bold border-bottom pb-2">${esc(teamName)} <span class="fs-7 text-muted">(${count}名)</span></h5>
+
+              <div class="mb-2">
+                <div class="d-flex justify-content-between fs-8 mb-1 fw-bold">
+                  <span style="color:var(--eg-blue)">青平均: ${avgBlue}%</span>
+                  <span style="color:var(--eg-green)">緑平均: ${avgGreen}%</span>
+                  <span style="color:var(--eg-red)">赤平均: ${avgRed}%</span>
+                  <span style="color:#d97706">黄平均: ${avgYellow}%</span>
+                </div>
+                <div class="eg-bar-container">
+                  <div class="eg-bar-blue" style="width:${avgBlue}%"></div>
+                  <div class="eg-bar-green" style="width:${avgGreen}%"></div>
+                  <div class="eg-bar-red" style="width:${avgRed}%"></div>
+                  <div class="eg-bar-yellow" style="width:${avgYellow}%"></div>
+                </div>
+              </div>
+
+              <div class="behavior-purple-box my-2">
+                <div class="row text-center">
+                  <div class="col-4 border-end border-purple">
+                    <div class="behavior-label" style="font-size:0.75rem;">自己表現性平均</div>
+                    <div class="fw-bold">${avgExp}</div>
+                  </div>
+                  <div class="col-4 border-end border-purple">
+                    <div class="behavior-label" style="font-size:0.75rem;">自己主張性平均</div>
+                    <div class="fw-bold">${avgAssert}</div>
+                  </div>
+                  <div class="col-4">
+                    <div class="behavior-label" style="font-size:0.75rem;">柔軟性平均</div>
+                    <div class="fw-bold">${avgFlex}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fs-7 text-muted mt-2"><strong>構成メンバー:</strong> ${members.map(m => esc(m.name)).join(', ')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCustomGroupModal() {
+      document.getElementById('group-search-input').value = '';
+      document.getElementById('custom-profile-result').classList.add('d-none');
+      renderGroupChecklist(allMembers);
+      updateSelectedCount();
+      customGroupModalObj.show();
+    }
+
+    function renderGroupChecklist(members) {
+      const checklistContainer = document.getElementById('custom-member-checklist');
+      checklistContainer.innerHTML = members.map((m) => `
+        <div class="member-select-item">
+          <div>
+            <input class="form-check-input me-2 member-checkbox" type="checkbox" value="${esc(m.id)}" id="chk-${esc(m.id)}" onchange="updateSelectedCount()">
+            <label class="form-check-label fw-bold" for="chk-${esc(m.id)}">${esc(m.name)}</label>
+            <span class="fs-8 text-muted ms-2">(${esc(m.dept)} / ${esc(m.team)})</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterGroupChecklist() {
+      const kw = document.getElementById('group-search-input').value.toLowerCase().trim();
+      const filtered = allMembers.filter(m => String(m.name).toLowerCase().includes(kw));
+      renderGroupChecklist(filtered);
+      updateSelectedCount();
+    }
+
+    function toggleSelectAllMembers(select) {
+      document.querySelectorAll('.member-checkbox').forEach(cb => cb.checked = select);
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      const count = document.querySelectorAll('.member-checkbox:checked').length;
+      document.getElementById('selected-count-label').innerText = `${count}名選択中`;
+    }
+
+    function generateCustomGroupProfile() {
+      const checkedIds = Array.from(document.querySelectorAll('.member-checkbox:checked')).map(cb => cb.value);
+      if (checkedIds.length === 0) {
+        alert('メンバーを1名以上選択してください');
+        return;
+      }
+
+      const selectedMembers = allMembers.filter(m => checkedIds.includes(String(m.id)));
+      const count = selectedMembers.length;
+
+      const avgBlue = Math.round(selectedMembers.reduce((a, b) => a + (Number(b.blue) || 0), 0) / count);
+      const avgGreen = Math.round(selectedMembers.reduce((a, b) => a + (Number(b.green) || 0), 0) / count);
+      const avgRed = Math.round(selectedMembers.reduce((a, b) => a + (Number(b.red) || 0), 0) / count);
+      const avgYellow = Math.round(selectedMembers.reduce((a, b) => a + (Number(b.yellow) || 0), 0) / count);
+
+      const avgExp = calculateAverageNumber(selectedMembers.map(m => m.expressiveness));
+      const avgAssert = calculateAverageNumber(selectedMembers.map(m => m.assertiveness));
+      const avgFlex = calculateAverageNumber(selectedMembers.map(m => m.flexibility));
+
+      document.getElementById('res-blue').innerText = `青平均: ${avgBlue}%`;
+      document.getElementById('res-green').innerText = `緑平均: ${avgGreen}%`;
+      document.getElementById('res-red').innerText = `赤平均: ${avgRed}%`;
+      document.getElementById('res-yellow').innerText = `黄平均: ${avgYellow}%`;
+
+      document.getElementById('bar-blue').style.width = `${avgBlue}%`;
+      document.getElementById('bar-green').style.width = `${avgGreen}%`;
+      document.getElementById('bar-red').style.width = `${avgRed}%`;
+      document.getElementById('bar-yellow').style.width = `${avgYellow}%`;
+
+      document.getElementById('res-expressiveness').innerText = avgExp;
+      document.getElementById('res-assertiveness').innerText = avgAssert;
+      document.getElementById('res-flexibility').innerText = avgFlex;
+
+      document.getElementById('res-member-count').innerText = count;
+      document.getElementById('res-member-names').innerText = selectedMembers.map(m => m.name).join(', ');
+
+      document.getElementById('custom-profile-result').classList.remove('d-none');
+    }
+
+    function openPdfModalById(memberId) {
+      const m = allMembers.find(x => String(x.id) === String(memberId));
+      if (m && m.pdfUrl) openPdfModal(m.name, m.pdfUrl);
+    }
+
+    function openPdfModal(memberName, pdfUrl) {
+      document.getElementById('pdfModalLabel').innerText = `${memberName} 様 - EGプロファイルPDF`;
+      document.getElementById('pdf-viewer-frame').src = pdfUrl;
+      pdfModalObj.show();
+    }
+
+    function checkBehaviorRange(valStr, targetRange) {
+      if (!valStr && valStr !== 0) return false;
+      const str = String(valStr);
+      let num = null;
+      const match = str.match(/\d+(\.\d+)?/);
+      if (match) {
+        num = parseFloat(match[0]);
+      }
+
+      if (num !== null) {
+        if (targetRange === 'left') return num >= 0 && num <= 33;
+        if (targetRange === 'mid') return num >= 34 && num <= 65;
+        if (targetRange === 'right') return num >= 66 && num <= 100;
+      } else {
+        if (targetRange === 'left') return str.includes('左');
+        if (targetRange === 'mid') return str.includes('中') || str.includes('真ん中') || str.includes('ふつう');
+        if (targetRange === 'right') return str.includes('右');
+      }
+      return false;
+    }
+
+    function getNumericValue(val) {
+      if (typeof val === 'number') return val;
+      if (!val) return 0;
+      const match = String(val).match(/\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : 0;
+    }
+
+    function filterMembers() {
+      const kw = document.getElementById('search-keyword').value.toLowerCase().trim();
+      const dept = document.getElementById('filter-dept').value;
+      const traitFilter = document.getElementById('filter-trait').value;
+      const bhvFilter = document.getElementById('filter-behavior').value;
+      const sortOrder = document.getElementById('sort-order').value;
+
+      let filtered = allMembers.filter(m => {
+        const matchKw = !kw || String(m.name).toLowerCase().includes(kw);
+        const matchDept = !dept || m.dept === dept;
+
+        let matchTrait = true;
+        const blue = Number(m.blue) || 0;
+        const green = Number(m.green) || 0;
+        const red = Number(m.red) || 0;
+        const yellow = Number(m.yellow) || 0;
+
+        if (traitFilter === 'blue_dom') matchTrait = blue >= 23;
+        else if (traitFilter === 'blue_rec') matchTrait = blue <= 22;
+        else if (traitFilter === 'green_dom') matchTrait = green >= 23;
+        else if (traitFilter === 'green_rec') matchTrait = green <= 22;
+        else if (traitFilter === 'red_dom') matchTrait = red >= 23;
+        else if (traitFilter === 'red_rec') matchTrait = red <= 22;
+        else if (traitFilter === 'yellow_dom') matchTrait = yellow >= 23;
+        else if (traitFilter === 'yellow_rec') matchTrait = yellow <= 22;
+
+        let matchBhv = true;
+        if (bhvFilter === 'exp_left') matchBhv = checkBehaviorRange(m.expressiveness, 'left');
+        else if (bhvFilter === 'exp_mid') matchBhv = checkBehaviorRange(m.expressiveness, 'mid');
+        else if (bhvFilter === 'exp_right') matchBhv = checkBehaviorRange(m.expressiveness, 'right');
+        else if (bhvFilter === 'assert_left') matchBhv = checkBehaviorRange(m.assertiveness, 'left');
+        else if (bhvFilter === 'assert_mid') matchBhv = checkBehaviorRange(m.assertiveness, 'mid');
+        else if (bhvFilter === 'assert_right') matchBhv = checkBehaviorRange(m.assertiveness, 'right');
+        else if (bhvFilter === 'flex_left') matchBhv = checkBehaviorRange(m.flexibility, 'left');
+        else if (bhvFilter === 'flex_mid') matchBhv = checkBehaviorRange(m.flexibility, 'mid');
+        else if (bhvFilter === 'flex_right') matchBhv = checkBehaviorRange(m.flexibility, 'right');
+
+        return matchKw && matchDept && matchTrait && matchBhv;
+      });
+
+      if (sortOrder !== 'default') {
+        filtered.sort((a, b) => {
+          if (sortOrder === 'blue_desc') return (Number(b.blue) || 0) - (Number(a.blue) || 0);
+          if (sortOrder === 'blue_asc') return (Number(a.blue) || 0) - (Number(b.blue) || 0);
+          if (sortOrder === 'green_desc') return (Number(b.green) || 0) - (Number(a.green) || 0);
+          if (sortOrder === 'green_asc') return (Number(a.green) || 0) - (Number(b.green) || 0);
+          if (sortOrder === 'red_desc') return (Number(b.red) || 0) - (Number(a.red) || 0);
+          if (sortOrder === 'red_asc') return (Number(a.red) || 0) - (Number(b.red) || 0);
+          if (sortOrder === 'yellow_desc') return (Number(b.yellow) || 0) - (Number(a.yellow) || 0);
+          if (sortOrder === 'yellow_asc') return (Number(a.yellow) || 0) - (Number(b.yellow) || 0);
+
+          if (sortOrder === 'exp_desc') return getNumericValue(b.expressiveness) - getNumericValue(a.expressiveness);
+          if (sortOrder === 'exp_asc') return getNumericValue(a.expressiveness) - getNumericValue(b.expressiveness);
+          if (sortOrder === 'assert_desc') return getNumericValue(b.assertiveness) - getNumericValue(a.assertiveness);
+          if (sortOrder === 'assert_asc') return getNumericValue(a.assertiveness) - getNumericValue(b.assertiveness);
+          if (sortOrder === 'flex_desc') return getNumericValue(b.flexibility) - getNumericValue(a.flexibility);
+          if (sortOrder === 'flex_asc') return getNumericValue(a.flexibility) - getNumericValue(b.flexibility);
+
+          return 0;
+        });
+      }
+
+      renderMembers(filtered);
+    }
+
+    function loadPosts() {
+      const container = document.getElementById('posts-container');
+      container.innerHTML = '<div class="text-center py-4 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i>読み込み中...</div>';
+
+      if (hasGas()) {
+        google.script.run
+          .withSuccessHandler(renderPosts)
+          .withFailureHandler(() => {
+            container.innerHTML = '<div class="text-center py-4 text-danger">投稿の読み込みに失敗しました。時間をおいて再度お試しください。</div>';
+          })
+          .getPosts();
+      } else {
+        renderPosts([
+          {
+            id: 'POST-1', date: '2026/09/25 10:00', author: '奥田立樹',
+            category: '特性あるある事例', content: '赤顕性は、飲み会に誘われると誰が来るかで行くか行かないかを判断する傾向がある',
+            imageUrl: '',
+            likes: 3,
+            comments: [{ author: '樋下茂', date: '2026/09/25 11:30', text: 'すごく分かります！' }]
+          }
+        ]);
+      }
+    }
+
+    // サーバー側でBase64化できなかったドライブ画像のみ、ここで別URLを試す
+    function handleImgError(imgEl, postId) {
+      const driveId = driveFileIdMap[postId];
+      if (driveId && !imgEl.dataset.retried) {
+        imgEl.dataset.retried = '1';
+        imgEl.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(driveId);
+      } else {
+        imgEl.onerror = null;
+        imgEl.style.display = 'none';
+      }
+    }
+
+    function renderPosts(posts) {
+      const container = document.getElementById('posts-container');
+      if (!posts || posts.length === 0) {
+        container.innerHTML = '<div class="text-center py-4 text-muted">投稿がまだありません</div>';
+        return;
+      }
+
+      driveFileIdMap = {};
+      posts.forEach(p => {
+        if (p.driveFileId) driveFileIdMap[p.id] = p.driveFileId;
+      });
+
+      container.innerHTML = posts.map(p => {
+        const pid = esc(p.id);
+        const imgSrc = safeImageSrc(p.imageUrl);
+        const comments = Array.isArray(p.comments) ? p.comments : [];
+        return `
+        <div class="post-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-primary fs-8">${esc(p.category)}</span>
+            <span class="fs-8 text-muted">${esc(p.date)} - <strong>${esc(p.author)}</strong></span>
+          </div>
+          <div class="fs-6 mb-2 post-content">${esc(p.content)}</div>
+
+          ${imgSrc ? `
+            <div class="text-center mb-2">
+              <img src="${imgSrc}" class="post-image-preview" alt="添付画像" data-post-id="${pid}" onerror="handleImgError(this, this.dataset.postId)">
+            </div>
+          ` : ''}
+
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <div>
+              <button class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3" data-post-id="${pid}" onclick="onLikeClick(this.dataset.postId, this)">
+                👍 いいね <span class="badge bg-primary text-white ms-1">${Number(p.likes) || 0}</span>
+              </button>
+            </div>
+            <div>
+              <button class="btn btn-sm btn-link text-decoration-none text-muted" data-post-id="${pid}" onclick="toggleCommentBox(this.dataset.postId)">
+                <i class="fa-solid fa-comment me-1"></i>コメント (${comments.length})
+              </button>
+            </div>
+          </div>
+
+          <div id="comment-area-${pid}" class="comment-box d-none">
+            <div id="comment-list-${pid}" class="mb-2">
+              ${comments.map(c => `
+                <div class="border-bottom pb-1 mb-2">
+                  <div class="d-flex justify-content-between fs-8 text-muted fw-bold">
+                    <span>${esc(c.author)}</span>
+                    <span>${esc(c.date)}</span>
+                  </div>
+                  <div class="fs-7 post-content">${esc(c.text)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="input-group input-group-sm">
+              <input type="text" id="comment-input-${pid}" class="form-control" placeholder="コメントを入力...">
+              <button class="btn btn-primary" data-post-id="${pid}" onclick="submitComment(this.dataset.postId)">送信</button>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function onLikeClick(postId, btn) {
+      if (hasGas()) {
+        if (btn) btn.disabled = true; // 連打による多重カウントを防止
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success) loadPosts();
+            else if (btn) btn.disabled = false;
+          })
+          .withFailureHandler(() => { if (btn) btn.disabled = false; })
+          .likePost(postId);
+      } else {
+        alert('いいねしました（デモ）');
+      }
+    }
+
+    function toggleCommentBox(postId) {
+      const box = document.getElementById(`comment-area-${postId}`);
+      if (box) box.classList.toggle('d-none');
+    }
+
+    function submitComment(postId) {
+      const input = document.getElementById(`comment-input-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const commentData = {
+        author: loggedInUserName,
+        text: text
+      };
+
+      if (hasGas()) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success) {
+              input.value = '';
+              loadPosts();
+            } else {
+              alert('コメントの送信に失敗しました');
+            }
+          })
+          .withFailureHandler(() => alert('コメントの送信に失敗しました'))
+          .addComment(postId, commentData);
+      } else {
+        alert('コメントを送信しました（デモ）');
+        input.value = '';
+      }
+    }
+
+    function resetPostButton() {
+      const btn = document.getElementById('post-submit-btn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane me-1"></i> 投稿する';
+    }
+
+    function submitPost() {
+      const category = document.getElementById('post-category').value;
+      const content = document.getElementById('post-content').value.trim();
+      const fileInput = document.getElementById('post-image-file');
+
+      if (!content && fileInput.files.length === 0) {
+        return alert('メッセージまたは画像を入力してください');
+      }
+
+      const btn = document.getElementById('post-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> 送信中...';
+
+      const postData = {
+        author: loggedInUserName,
+        category: category,
+        content: content,
+        imageObj: null
+      };
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onerror = function() {
+          alert('画像の読み込みに失敗しました');
+          resetPostButton();
+        };
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onerror = function() {
+            alert('この画像形式は読み込めませんでした。JPEG / PNG の画像でお試しください。');
+            resetPostButton();
+          };
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxDimension = 650;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+              if (width > maxDimension) {
+                height = Math.round((height * maxDimension) / width);
+                width = maxDimension;
+              }
+            } else {
+              if (height > maxDimension) {
+                width = Math.round((width * maxDimension) / height);
+                height = maxDimension;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; // 透過PNGの背景が黒くならないように
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // セル上限（50,000文字）に収まるまで品質を落として再圧縮
+            let quality = 0.65;
+            let compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+            while (compressedBase64.length > 49000 && quality > 0.25) {
+              quality -= 0.1;
+              compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+            }
+            const base64Data = compressedBase64.split(',')[1];
+
+            postData.imageObj = {
+              data: base64Data,
+              mimeType: 'image/jpeg',
+              name: 'img_' + Date.now() + '.jpg'
+            };
+            sendPostData(postData);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        sendPostData(postData);
+      }
+    }
+
+    function sendPostData(postData) {
+      if (hasGas()) {
+        google.script.run
+          .withSuccessHandler(res => {
+            resetPostButton();
+            if (res && res.success === false) {
+              alert('投稿に失敗しました: ' + (res.error || ''));
+              return;
+            }
+            document.getElementById('post-content').value = '';
+            document.getElementById('post-image-file').value = '';
+            loadPosts();
+          })
+          .withFailureHandler(err => {
+            resetPostButton();
+            alert('投稿に失敗しました: ' + (err && err.message ? err.message : err));
+          })
+          .addPost(postData);
+      } else {
+        alert('投稿しました（デモ）');
+        document.getElementById('post-content').value = '';
+        document.getElementById('post-image-file').value = '';
+        resetPostButton();
+      }
+    }
+  </script>
+</body>
+</html>
