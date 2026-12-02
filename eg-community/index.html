@@ -181,6 +181,55 @@
       padding: 10px;
       margin-top: 10px;
     }
+
+    /* ===== 接し方ガイド ===== */
+    .guide-section {
+      background: white;
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 1rem;
+    }
+    .guide-section h5 {
+      font-weight: 700;
+      color: var(--primary-navy);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .guide-hero {
+      background: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-navy) 100%);
+      color: white;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .guide-hero .type-title { font-size: 1.3rem; font-weight: 700; }
+    .guide-color-card {
+      border: 1px solid #e2e8f0;
+      border-left: 6px solid var(--c);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      height: calc(100% - 1rem);
+    }
+    .guide-color-card .head { font-weight: 700; color: var(--c); }
+    .guide-color-card ul { padding-left: 1.2rem; margin-bottom: 0.5rem; }
+    .guide-sub { font-size: 0.8rem; font-weight: 700; color: #475569; margin-top: 0.6rem; }
+    .guide-avoid { color: #b91c1c; }
+    .guide-scene th { width: 9rem; background: #f8fafc; white-space: nowrap; font-size: 0.85rem; }
+    .guide-scene td { font-size: 0.88rem; }
+    .scale-track {
+      position: relative; height: 10px; border-radius: 5px;
+      background: linear-gradient(90deg, #ede9fe 0%, #c4b5fd 50%, #7c3aed 100%);
+    }
+    .scale-marker {
+      position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px;
+      border-radius: 50%; background: white; border: 3px solid var(--eg-purple);
+    }
+    .scale-marker.self { border-color: #f59e0b; width: 14px; height: 14px; margin-left: -7px; top: -2px; }
+    .guide-compare-item { border-left: 4px solid #f59e0b; background: #fffbeb; padding: 0.6rem 0.8rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.9rem; }
+    .guide-compare-item.same { border-left-color: var(--accent-green); background: #ecfdf5; }
   </style>
 </head>
 <body>
@@ -200,28 +249,35 @@
     <!-- DASHBOARD VIEW -->
     <div id="view-dashboard" class="view-panel">
       <div class="row g-4 mt-1">
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
           <div class="dashboard-card" onclick="switchView('search')">
             <div class="icon-box"><i class="fa-solid fa-users-viewfinder"></i></div>
             <h3>メンバープロファイル検索</h3>
             <p>全社員のEG特性を検索し、顕性・潜性や行動特性、プロファイルPDFを即座に確認できます。</p>
           </div>
         </div>
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
+          <div class="dashboard-card" onclick="openGuide()">
+            <div class="icon-box"><i class="fa-solid fa-handshake" style="color:var(--accent-green);"></i></div>
+            <h3>接し方ガイド</h3>
+            <p>相手を選ぶと、思考特性・行動特性に合わせた伝え方・頼み方・褒め方のコツを表示します。</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
           <div class="dashboard-card" onclick="switchView('group')">
             <div class="icon-box"><i class="fa-solid fa-chart-pie"></i></div>
             <h3>チーム別グループプロファイル</h3>
             <p>チームごとのグループプロファイル（思考・行動特性の平均値）を確認します。</p>
           </div>
         </div>
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
           <div class="dashboard-card" onclick="openCustomGroupModal()">
             <div class="icon-box"><i class="fa-solid fa-user-group" style="color:var(--eg-purple);"></i></div>
             <h3>グループプロファイル作成</h3>
             <p>複数メンバーを任意にチェック選択して平均プロファイルを合成作成します。</p>
           </div>
         </div>
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
           <div class="dashboard-card" onclick="switchView('community')">
             <div class="icon-box"><i class="fa-solid fa-comments"></i></div>
             <h3>EGコミュニティ掲示板</h3>
@@ -327,6 +383,31 @@
       </div>
 
       <div id="members-list-container" class="row"></div>
+    </div>
+
+    <!-- COMMUNICATION GUIDE VIEW -->
+    <div id="view-guide" class="view-panel d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="fa-solid fa-handshake me-2"></i>接し方ガイド</h3>
+        <button class="btn btn-outline-secondary btn-sm" onclick="switchView('dashboard')">ダッシュボードへ戻る</button>
+      </div>
+
+      <div class="bg-white p-3 rounded mb-3 shadow-sm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fs-8 text-muted fw-bold mb-1">接し方を知りたい相手</label>
+            <select id="guide-target" class="form-select" onchange="renderGuide()"></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fs-8 text-muted fw-bold mb-1">あなた（選ぶと「あなたとの違い」も表示）</label>
+            <select id="guide-self" class="form-select" onchange="renderGuide()"></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="guide-result">
+        <div class="text-center text-muted py-5">相手を選ぶと、接し方のアドバイスが表示されます。</div>
+      </div>
     </div>
 
     <!-- GROUP ANALYSIS VIEW -->
@@ -545,6 +626,7 @@
 
       renderMembers(allMembers);
       renderGroupAnalysisByTeam();
+      initGuideSelects();
     }
 
     function switchView(viewName) {
@@ -589,6 +671,11 @@
                 ` : `
                   <span class="badge bg-light text-muted border">PDF未検出</span>
                 `}
+                <div class="mt-1 text-end">
+                  <button class="btn btn-sm btn-outline-success fw-bold" data-member-id="${esc(m.id)}" onclick="openGuide(this.dataset.memberId)">
+                    <i class="fa-solid fa-handshake me-1"></i> 接し方ガイド
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -785,6 +872,345 @@
       document.getElementById('res-member-names').innerText = selectedMembers.map(m => m.name).join(', ');
 
       document.getElementById('custom-profile-result').classList.remove('d-none');
+    }
+
+    /* =====================================================================
+     * 接し方ガイド
+     * EGの一般的な傾向にもとづくアドバイス。文言を変えたいときはここを編集する。
+     * ===================================================================== */
+    const EG_THINKING = {
+      blue: {
+        label: '青（分析型）', short: '青', dot: '🔵', color: 'var(--eg-blue)',
+        catch: '論理とデータで考える人',
+        feature: '論理的・分析的に考え、根拠や数字、合理性を重視します。結論の見えない話や、感情だけの説明には納得しにくい傾向があります。',
+        talk: [
+          '結論から先に伝え、そのあとに理由・根拠を示す',
+          '数字・データ・事実で説明する（「たぶん」「みんな言ってる」は避ける）',
+          '目的と費用対効果（なぜやるのか、何が得られるのか）をはっきりさせる'
+        ],
+        request: '目的・期待する成果・判断基準を明確にして依頼する。やり方は本人に任せると、効率よく進めてくれます。',
+        praise: '成果や判断の的確さを具体的に認める（例：「あの分析のおかげで原因がすぐ分かった」）。大げさな言葉より具体性が響きます。',
+        feedback: '感情を交えず、事実と改善点を論理的に伝える。理由に納得できれば素直に受け入れてくれます。',
+        avoid: ['根拠のない話や感情論で押し切る', '要点のない長い前置き・雑談', '「なんとなく」の判断や曖昧な指示'],
+        role: ['データ分析・数値管理', '課題の原因分析・改善提案', 'コストや効率の検証'],
+        recessive: '細かい数値分析や理屈の詰めは負担に感じやすいかもしれません。データを渡すときは要点を絞って。',
+        selfHint: '根拠やデータを用意して、結論から話しましょう',
+        selfStyle: 'データや理屈中心の説明'
+      },
+      green: {
+        label: '緑（構造型）', short: '緑', dot: '🟢', color: 'var(--eg-green)',
+        catch: '段取りとルールを大切にする人',
+        feature: '計画的・慎重で、手順やルール、前例を重視します。物事を確実に進めるのが得意で、予定外の変更や曖昧な状況にストレスを感じやすい傾向があります。',
+        talk: [
+          '予定やアジェンダは事前に共有する',
+          '手順・期限・担当を具体的に伝える',
+          '大事なことは口頭だけでなく、メモやメールでも残す'
+        ],
+        request: '「いつまでに・何を・どの手順で」を明確に。マニュアルや過去の例を一緒に渡すと、安心して取り組めます。',
+        praise: '丁寧さ・正確さ・期限を守ったことを認める（例：「ミスなく期限どおりに仕上げてくれて助かった」）。',
+        feedback: '改善方法を具体的な手順として示す。全否定は避け、どこをどう変えればよいかを順番に伝える。',
+        avoid: ['直前の予定変更や「とりあえずやってみて」', 'ルールや手順を軽く扱う進め方', 'ゴールや段取りが曖昧な依頼'],
+        role: ['業務の仕組み化・マニュアル作成', 'スケジュール・進捗管理', '品質チェック・書類管理'],
+        recessive: '細かい手順や事務作業は後回しになりがちかもしれません。期限やチェックリストを一緒に確認すると安心です。',
+        selfHint: '段取り・期限・手順を明確にして伝えましょう',
+        selfStyle: '細かい手順やルールの説明'
+      },
+      red: {
+        label: '赤（社交型）', short: '赤', dot: '🔴', color: 'var(--eg-red)',
+        catch: '人とのつながりを大切にする人',
+        feature: '人間関係や周りの気持ちを大切にする、共感力の高いタイプ。対話を通して考えることが多く、チームの雰囲気づくりが得意です。冷たい対応や孤立した作業が続くと元気をなくしやすい傾向があります。',
+        talk: [
+          '用件の前に、挨拶や一言の声かけを',
+          '相手の気持ちや考えを聞きながら話す',
+          '「誰のためになるか・誰が喜ぶか」を伝える'
+        ],
+        request: '「〇〇さんにお願いしたい」と気持ちを込めて頼む。チームやお客様への影響を伝えると意欲が高まります。',
+        praise: '感謝を言葉で伝える。できれば周りにも伝わる形で（例：「〇〇さんのおかげでチームが助かった」）。',
+        feedback: 'まず普段の頑張りを認めてから、1対1で穏やかに。人柄ではなく「行動」について話す。',
+        avoid: ['用件だけの冷たいメール・チャット', '人前で強く叱る', '相談なしに一方的に決める'],
+        role: ['お客様や社内の調整役', '新人のフォロー・育成', 'チームの雰囲気づくり・社内イベント'],
+        recessive: '気持ちの話より用件を優先することがあります。冷たいのではなく、それが自然体です。',
+        selfHint: '用件の前に声かけをし、気持ちへの配慮を言葉にしましょう',
+        selfStyle: '気持ちや雑談中心の会話'
+      },
+      yellow: {
+        label: '黄（コンセプト型）', short: '黄', dot: '🟡', color: '#d97706',
+        catch: 'アイデアと全体像で考える人',
+        feature: '直感的・創造的で、新しいことやビジョンにワクワクするタイプ。物事を大きな視点で捉えるのが得意で、細かいルールや繰り返し作業に縛られると力を発揮しにくい傾向があります。',
+        talk: [
+          '細部より先に、全体像・目的・ビジョンを伝える',
+          'アイデアは、まず否定せずに聞く',
+          '図やたとえ話を使ってイメージで伝える'
+        ],
+        request: 'ゴールと自由度を伝え、やり方は任せる。「新しいやり方を考えてほしい」という頼み方が響きます。',
+        praise: '発想や視点のユニークさを認める（例：「その発想はなかった！」）。',
+        feedback: 'アイデア自体は活かしつつ、実現に必要な点を一緒に整理する。細かいミスの指摘は要点を絞って。',
+        avoid: ['最初から細かい手順で縛る', '「前例がない」「決まりだから」だけで却下する', '単調な作業を理由の説明なく続けさせる'],
+        role: ['新規企画・アイデア出し', '将来の方向性・ビジョンづくり', '前例のない課題への挑戦'],
+        recessive: '抽象的な話やいきなりの新しい提案には戸惑いやすいかもしれません。具体例や前例を添えて。',
+        selfHint: '全体像や目的から話し、アイデアの話にも付き合いましょう',
+        selfStyle: '抽象的なアイデアやビジョン中心の話'
+      }
+    };
+
+    const EG_BEHAVIOR = {
+      expressiveness: {
+        label: '自己表現性', leftLabel: '静か・内省的', rightLabel: '表情豊か・社交的',
+        left: {
+          title: '静かで内省的',
+          feature: '感情をあまり表に出さず、落ち着いて考えるタイプ。反応が控えめでも、関心がないわけではありません。',
+          tips: ['すぐの反応を求めず、考える時間をあげる', '大勢の前より、1対1や文章で意見を聞く', '表情が変わらなくても「伝わっていない」と決めつけない']
+        },
+        mid: {
+          title: '場面に応じて使い分け',
+          feature: '場面に合わせて、にぎやかにも落ち着いた感じにもなれるタイプ。',
+          tips: ['場の雰囲気に合わせて自然に関わればOK']
+        },
+        right: {
+          title: '表情豊かで社交的',
+          feature: '感情や考えを表に出し、話しながら考えをまとめるタイプ。',
+          tips: ['話をよく聞いて、リアクションを返す', '雑談やブレストなど、話せる場を作る', '盛り上がった話は、最後に要点と決定事項を確認する']
+        }
+      },
+      assertiveness: {
+        label: '自己主張性', leftLabel: '穏やか・協調的', rightLabel: '意志が強い・スピード重視',
+        left: {
+          title: '穏やかで協調的',
+          feature: '相手に合わせ、自分の意見を強く押し出さないタイプ。',
+          tips: ['「どう思う？」と意見を直接聞き出す', '急かさず、本人のペースで決めてもらう', '反対意見が出ないことを「賛成」と受け取らない']
+        },
+        mid: {
+          title: '状況に応じて主張',
+          feature: '必要な場面では意見を言い、普段は周りとのバランスをとるタイプ。',
+          tips: ['意見を求めれば、率直に答えてくれます']
+        },
+        right: {
+          title: '意志が強くスピード重視',
+          feature: '自分の考えをはっきり主張し、物事をどんどん進めたいタイプ。',
+          tips: ['結論を早く伝え、テンポよく話す', '強く意見を言われても、対立ではなく議論として受け止める', '任せる範囲と決定権をはっきりさせる']
+        }
+      },
+      flexibility: {
+        label: '柔軟性', leftLabel: '一貫性重視', rightLabel: '変化を楽しむ',
+        left: {
+          title: '一貫性を大切にする',
+          feature: '一度決めた方針ややり方を大切にし、ぶれずにやり遂げるタイプ。',
+          tips: ['変更は早めに、理由とあわせて伝える', '選択肢を広げすぎず、方針をはっきり示す', '決めたことをやり遂げる粘り強さを頼りにする']
+        },
+        mid: {
+          title: 'バランス型',
+          feature: '方針を大切にしつつ、必要なら変化にも対応できるタイプ。',
+          tips: ['理由があれば、変化にも対応してくれます']
+        },
+        right: {
+          title: '変化を楽しむ',
+          feature: '他の人の意見や新しいやり方を柔軟に受け入れ、選択肢を考えるのが得意なタイプ。',
+          tips: ['いくつかの選択肢から一緒に考える', '調整役・まとめ役を任せる', '決めきれないときは、期限を区切って結論を出してもらう']
+        }
+      }
+    };
+
+    // 行動特性で「あなた」と大きく差があるとき（30ポイント以上）のアドバイス
+    const EG_BEHAVIOR_GAP = {
+      expressiveness: {
+        lower: 'あなたより静かなタイプです。あなたのテンションで話すと圧を感じさせることも。少しトーンを落とし、相手が話し出すのを待ちましょう。',
+        higher: 'あなたより表現豊かなタイプです。相手の勢いに引かず、うなずきや感想などのリアクションを返すと信頼関係が深まります。'
+      },
+      assertiveness: {
+        lower: 'あなたより穏やかなタイプです。あなたのペースで進めると、本音を言えないまま従ってしまうことも。意見を聞く時間を意識的にとりましょう。',
+        higher: 'あなたより主張が強く、スピード重視のタイプです。結論を先に、遠慮せず自分の意見もはっきり伝えましょう。'
+      },
+      flexibility: {
+        lower: 'あなたより一貫性を大切にするタイプです。思いつきの方針変更は負担になりやすいので、変更は早めに理由とあわせて伝えましょう。',
+        higher: 'あなたより変化に柔軟なタイプです。相手の方針変更に戸惑ったら、変更の理由と期限を確認しましょう。'
+      }
+    };
+
+    const EG_DOMINANT_LINE = 23;
+    const COLOR_KEYS = ['blue', 'green', 'red', 'yellow'];
+    const BEHAVIOR_KEYS = ['expressiveness', 'assertiveness', 'flexibility'];
+
+    function behaviorRange(val) {
+      if (checkBehaviorRange(val, 'left')) return 'left';
+      if (checkBehaviorRange(val, 'mid')) return 'mid';
+      if (checkBehaviorRange(val, 'right')) return 'right';
+      return null;
+    }
+
+    function behaviorNumber(val) {
+      const m = String(val == null ? '' : val).match(/\d+(\.\d+)?/);
+      return m ? parseFloat(m[0]) : null;
+    }
+
+    function findSelfMember() {
+      return allMembers.find(m => m.name === loggedInUserName) || null;
+    }
+
+    function initGuideSelects() {
+      const options = allMembers.map(m =>
+        `<option value="${esc(m.id)}">${esc(m.name)}（${esc(m.role !== '-' ? m.role : (m.dept !== '-' ? m.dept : ''))}）</option>`
+      ).join('');
+      document.getElementById('guide-target').innerHTML = '<option value="">選択してください</option>' + options;
+      document.getElementById('guide-self').innerHTML = '<option value="">選択しない</option>' + options;
+      const self = findSelfMember();
+      if (self) document.getElementById('guide-self').value = String(self.id);
+    }
+
+    function openGuide(memberId) {
+      switchView('guide');
+      if (memberId) document.getElementById('guide-target').value = String(memberId);
+      renderGuide();
+      window.scrollTo(0, 0);
+    }
+
+    function renderGuide() {
+      const result = document.getElementById('guide-result');
+      const targetId = document.getElementById('guide-target').value;
+      const selfId = document.getElementById('guide-self').value;
+      const t = allMembers.find(m => String(m.id) === targetId);
+      if (!t) {
+        result.innerHTML = '<div class="text-center text-muted py-5">相手を選ぶと、接し方のアドバイスが表示されます。</div>';
+        return;
+      }
+      const s = selfId && selfId !== targetId ? allMembers.find(m => String(m.id) === selfId) : null;
+
+      // 顕性の色（割合の高い順）
+      const dominant = COLOR_KEYS
+        .map(k => ({ key: k, val: Number(t[k]) || 0 }))
+        .filter(c => c.val >= EG_DOMINANT_LINE)
+        .sort((a, b) => b.val - a.val);
+      const recessive = COLOR_KEYS.filter(k => (Number(t[k]) || 0) < EG_DOMINANT_LINE);
+
+      const typeTitle = dominant.map(c => EG_THINKING[c.key].dot + EG_THINKING[c.key].short).join(' × ') + ' タイプ';
+      const catchLine = dominant.length === 1
+        ? EG_THINKING[dominant[0].key].catch
+        : dominant.map(c => EG_THINKING[c.key].catch.replace(/人$/, '')).join('・') + '人';
+
+      // ---- ヒーロー（概要） ----
+      let html = `
+        <div class="guide-hero">
+          <div class="fs-7" style="opacity:.85">${esc(t.dept !== '-' ? t.dept : '')} ${esc(t.team && t.team !== '-' ? '／' + t.team : '')}</div>
+          <div class="fs-4 fw-bold">${esc(t.name)} さん <span class="fs-6 fw-normal">(${esc(t.role)})</span></div>
+          <div class="type-title mt-1">${typeTitle}</div>
+          <div>${esc(catchLine)}</div>
+          <div class="eg-bar-container mt-2" style="height:14px;">
+            ${COLOR_KEYS.map(k => `<div class="eg-bar-${k}" style="width:${Number(t[k]) || 0}%"></div>`).join('')}
+          </div>
+          <div class="d-flex justify-content-between fs-8 mt-1" style="opacity:.9">
+            ${COLOR_KEYS.map(k => `<span>${EG_THINKING[k].dot}${EG_THINKING[k].short} ${Number(t[k]) || 0}%</span>`).join('')}
+          </div>
+        </div>`;
+
+      // ---- あなたとの違い ----
+      if (s) html += renderGuideCompare(t, s);
+
+      // ---- 思考特性 ----
+      html += `<div class="guide-section"><h5><i class="fa-solid fa-brain me-2"></i>思考特性から見た接し方</h5><div class="row">`;
+      html += dominant.map(c => {
+        const g = EG_THINKING[c.key];
+        const strong = c.val >= 40 ? '<span class="badge bg-dark ms-1">特に強い</span>' : '';
+        return `
+          <div class="col-lg-6">
+            <div class="guide-color-card" style="--c:${g.color}">
+              <div class="head">${g.dot} ${g.label} ${c.val}% ${strong}</div>
+              <div class="fs-7 text-muted mt-1">${g.feature}</div>
+              <div class="guide-sub">💬 伝え方のコツ</div>
+              <ul class="fs-7">${g.talk.map(x => `<li>${x}</li>`).join('')}</ul>
+              <div class="guide-sub guide-avoid">⚠️ 避けたいこと</div>
+              <ul class="fs-7 guide-avoid">${g.avoid.map(x => `<li>${x}</li>`).join('')}</ul>
+              <div class="guide-sub">💪 任せると力を発揮しやすい仕事</div>
+              <div class="fs-7">${g.role.join('／')}</div>
+            </div>
+          </div>`;
+      }).join('');
+      html += `</div>`;
+      if (recessive.length) {
+        html += `<div class="guide-sub mb-1">潜性（22%以下）の特性への配慮</div><ul class="fs-7 mb-0">` +
+          recessive.map(k => `<li>${EG_THINKING[k].dot}<strong>${EG_THINKING[k].short}が潜性：</strong>${EG_THINKING[k].recessive}</li>`).join('') +
+          `</ul>`;
+      }
+      html += `</div>`;
+
+      // ---- 場面別アドバイス ----
+      const sceneRow = (title, field) => `
+        <tr><th>${title}</th><td>${dominant.map(c =>
+          `<div class="mb-1">${EG_THINKING[c.key].dot} ${EG_THINKING[c.key][field]}</div>`).join('')}</td></tr>`;
+      html += `
+        <div class="guide-section">
+          <h5><i class="fa-solid fa-list-check me-2"></i>場面別アドバイス</h5>
+          <div class="table-responsive">
+            <table class="table table-bordered guide-scene mb-0">
+              ${sceneRow('🙏 仕事を頼むとき', 'request')}
+              ${sceneRow('👏 褒めるとき', 'praise')}
+              ${sceneRow('📝 注意・指摘するとき', 'feedback')}
+            </table>
+          </div>
+        </div>`;
+
+      // ---- 行動特性 ----
+      html += `<div class="guide-section"><h5><i class="fa-solid fa-person-walking me-2"></i>行動特性から見た接し方</h5>`;
+      html += BEHAVIOR_KEYS.map(k => {
+        const b = EG_BEHAVIOR[k];
+        const range = behaviorRange(t[k]);
+        const num = behaviorNumber(t[k]);
+        const selfNum = s ? behaviorNumber(s[k]) : null;
+        const info = range ? b[range] : null;
+        return `
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-baseline">
+              <div class="fw-bold" style="color:var(--eg-purple)">${b.label}：${info ? info.title : '-'}</div>
+              <div class="fs-8 text-muted">${esc(t[k])}</div>
+            </div>
+            ${num !== null ? `
+              <div class="scale-track my-2">
+                <div class="scale-marker" style="left:${Math.min(100, Math.max(0, num))}%" title="${esc(t.name)}"></div>
+                ${selfNum !== null ? `<div class="scale-marker self" style="left:${Math.min(100, Math.max(0, selfNum))}%" title="あなた"></div>` : ''}
+              </div>
+              <div class="d-flex justify-content-between fs-8 text-muted"><span>← ${b.leftLabel}</span>${selfNum !== null ? '<span>⚪相手 🟠あなた</span>' : ''}<span>${b.rightLabel} →</span></div>
+            ` : ''}
+            ${info ? `
+              <div class="fs-7 mt-2">${info.feature}</div>
+              <ul class="fs-7 mt-1 mb-0">${info.tips.map(x => `<li>${x}</li>`).join('')}</ul>
+            ` : ''}
+          </div>`;
+      }).join('');
+      html += `</div>`;
+
+      html += `<div class="fs-8 text-muted text-center mb-4">※ EGの一般的な傾向にもとづく目安です。人を決めつけず、対話のきっかけとして活用してください。</div>`;
+      result.innerHTML = html;
+    }
+
+    function renderGuideCompare(t, s) {
+      const items = [];
+      COLOR_KEYS.forEach(k => {
+        const g = EG_THINKING[k];
+        const tDom = (Number(t[k]) || 0) >= EG_DOMINANT_LINE;
+        const sDom = (Number(s[k]) || 0) >= EG_DOMINANT_LINE;
+        if (tDom && !sDom) {
+          items.push({ cls: '', html: `${g.dot}<strong>${g.short}：相手は顕性、あなたは潜性。</strong>あなたが普段あまり使わない視点を大切にする人です。意識して${g.selfHint}。` });
+        } else if (!tDom && sDom) {
+          items.push({ cls: '', html: `${g.dot}<strong>${g.short}：あなたは顕性、相手は潜性。</strong>あなたにとって自然な「${g.selfStyle}」は、相手には響きにくいことがあります。` });
+        } else if (tDom && sDom) {
+          items.push({ cls: 'same', html: `${g.dot}<strong>${g.short}：どちらも顕性。</strong>この視点では話が通じやすい相手です。` });
+        }
+      });
+      BEHAVIOR_KEYS.forEach(k => {
+        const tn = behaviorNumber(t[k]);
+        const sn = behaviorNumber(s[k]);
+        if (tn === null || sn === null) return;
+        const diff = tn - sn;
+        if (Math.abs(diff) >= 30) {
+          items.push({ cls: '', html: `🟣<strong>${EG_BEHAVIOR[k].label}（相手 ${tn} ／ あなた ${sn}）：</strong>${EG_BEHAVIOR_GAP[k][diff < 0 ? 'lower' : 'higher']}` });
+        }
+      });
+      if (!items.length) return '';
+      // 共通点は最後に
+      items.sort((a, b) => (a.cls === 'same') - (b.cls === 'same'));
+      return `
+        <div class="guide-section">
+          <h5><i class="fa-solid fa-people-arrows me-2"></i>あなた（${esc(s.name)}）との違い</h5>
+          ${items.map(i => `<div class="guide-compare-item ${i.cls}">${i.html}</div>`).join('')}
+        </div>`;
     }
 
     function openPdfModalById(memberId) {
